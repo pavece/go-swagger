@@ -283,6 +283,9 @@ func initModelFixtures() {
 	// map of nullable array
 	initFixture2494()
 
+	// array context validation zero values (continue vs return nil)
+	initFixtureArrayContextValidationZeroValues()
+
 	// additional cases for embedded struct
 	initFixture2604()
 

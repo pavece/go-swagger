@@ -11748,3 +11748,37 @@ func initFixture2587() {
 		`return errors.TooManyProperties("data", "body", 20)`,
 	}, todo, noLines, noLines)
 }
+
+func initFixtureArrayContextValidationZeroValues() {
+	f := newModelFixture("../fixtures/bugs/3278/3278.yml", "check ContextValidate uses continue for zero values in arrays")
+	flattenRun := f.AddRun(false).WithMinimalFlatten(true)
+
+	flattenRun.AddExpectations("batch_order_request.go", []string{
+		`func (m *BatchOrderRequest) contextValidateOrders(ctx context.Context, formats strfmt.Registry) error {`,
+		`for i := 0; i < len(m.Orders); i++ {`,
+		`if swag.IsZero(m.Orders[i]) { // not required`,
+		`continue`,
+		`m.Orders[i].ContextValidate(ctx, formats)`,
+	}, []string{
+		`if swag.IsZero(m.Orders[i]) { // not required
+			return nil`,
+	}, noLines, noLines)
+
+	flattenRun.AddExpectations("order.go", []string{
+		`func (m *Order) ContextValidate(ctx context.Context, formats strfmt.Registry) error {`,
+		`m.contextValidateID(ctx, formats)`,
+		`m.contextValidateStatus(ctx, formats)`,
+		`validate.ReadOnly(ctx`,
+	}, todo, noLines, noLines)
+
+	flattenRun.AddExpectations("batch_order_response.go", []string{
+		`func (m *BatchOrderResponse) contextValidateOrders(ctx context.Context, formats strfmt.Registry) error {`,
+		`for i := 0; i < len(m.Orders); i++ {`,
+		`if swag.IsZero(m.Orders[i]) { // not required`,
+		`continue`,
+		`m.Orders[i].ContextValidate(ctx, formats)`,
+	}, []string{
+		`if swag.IsZero(m.Orders[i]) { // not required
+			return nil`,
+	}, noLines, noLines)
+}

@@ -1,0 +1,80 @@
+swagger: '2.0'
+basePath: /
+host: localhost
+info:
+  version: 0.1.0
+  title: Array Context Validation Zero Values Test
+  description: |
+    Test fixture to verify that ContextValidate correctly handles zero values
+    in arrays by using continue instead of return nil.
+
+consumes:
+  - application/json
+produces:
+  - application/json
+schemes:
+  - http
+
+paths:
+  /orders:
+    post:
+      operationId: createOrders
+      parameters:
+        - name: body
+          in: body
+          required: true
+          schema:
+            $ref: '#/definitions/BatchOrderRequest'
+      responses:
+        201:
+          description: Created
+          schema:
+            $ref: '#/definitions/BatchOrderResponse'
+
+definitions:
+  BatchOrderRequest:
+    type: object
+    required:
+      - orders
+    properties:
+      orders:
+        type: array
+        items:
+          $ref: '#/definitions/Order'
+
+  Order:
+    type: object
+    x-nullable: false
+    required:
+      - sku
+      - quantity
+    properties:
+      id:
+        type: string
+        readOnly: true
+      sku:
+        type: string
+        minLength: 1
+      quantity:
+        type: integer
+        minimum: 1
+      status:
+        type: string
+        readOnly: true
+      details:
+        $ref: '#/definitions/OrderDetails'
+
+  OrderDetails:
+    type: object
+    properties:
+      notes:
+        type: string
+
+  BatchOrderResponse:
+    type: object
+    properties:
+      orders:
+        type: array
+        items:
+          $ref: '#/definitions/Order'
+

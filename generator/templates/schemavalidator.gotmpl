@@ -68,6 +68,15 @@
     {{- if and (or .Items.ReadOnly .Items.HasContextValidations) (not .Items.IsInterface) (not .Items.IsStream) }}
       for {{.IndexVar }} := 0; {{.IndexVar }} < len({{.ValueExpression }}); {{.IndexVar }}++ {
       {{- with .Items }}
+        {{- if and (not .Required) (not .IsMapNullOverride) }}
+          {{- if .IsInterface }}
+          if {{ .ValueExpression }} == nil { // not required
+          {{- else }}
+          if swag.IsZero({{ .ValueExpression }}) { // not required
+          {{- end }}
+            continue
+          }
+        {{- end }}
         {{ template "propertycontextvalidator" . }}
       {{- end }}
       }
@@ -481,7 +490,7 @@
       {{- if and .IsNullable (not .IsMapNullOverride) }}
       if {{ .ValueExpression }} != nil {
       {{- end }}
-      {{ if not .Required }}
+      {{- if and (not .Required) (not .IsElem) }}{{/* Skip zero check for array items - handled by slicecontextvalidator with continue */}}
               {{- if .IsInterface }}
       if {{ .ValueExpression }} == nil { // not required
               {{- else }}
